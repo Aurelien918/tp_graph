@@ -128,3 +128,30 @@ reach=parse_graph("data/reach.csv")
        # print(f"ERROR since {vertex}: found {computed} != {expected_reachables}")
    # else:
        # print(f"OK since {vertex} → {computed}")
+
+#On va utiliser un dictionnaire pour la notion de marque
+import math
+
+def shortest_distance(graph,v1,v2):
+    edges=set()
+    visited=[]
+    distance={}
+    d[v1]=0
+    v=v1
+    while True:
+        edges=set()
+        for s, adj in graph.items():
+            for d,w in adj.items():
+                if d not in edges:
+                    edges.add(d)
+        if not edges:
+            return
+        shortest_length=math.inf
+        shortest_vertex= None
+        for edge in edges:
+            if distance[edge]<shortest_length:
+                shortest_length=distance[edge]
+                shortest_vertex=edge
+
+
+
