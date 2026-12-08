@@ -63,3 +63,68 @@ def number_vertices(graph):
 #and number_vertices(g2ref) == 6
 #and number_vertices(g3ref) == 7))
     
+#reach=parse_graph("data/reach.csv")
+#try:
+    #from IPython.display import display
+    #from data.graphs import to_graphviz
+    #with open("data/reach.json") as f:
+       # reach = json.load(f)
+    #display(to_graphviz(reach, "neato"))
+#except Exception as exc:
+    #print("graphical output not available, but no worries....")
+    # print(f"{type(exc)}: {exc}")
+# voilà ce qu'on doit trouver sur ce graphe comme sommets atteignables:
+
+import pickle
+
+#On peut faire une liste des sommets vus et si le sommet est déjà dans cette liste on ne le visite pas
+#On s'arrête donc quand on a visité tous les sommets au moins une fois
+
+
+def reachables(graph, s, vus=None):
+    if vus is None:
+        vus=set()
+    vus.add(s)
+    for v in graph[s]:
+        if v not in vus:
+            reachables(graph, v, vus)
+    return vus
+
+#import pickle
+
+#with open("data/reach.pickle", 'rb') as f:
+    #reach_reachables = pickle.load(f)
+
+
+reach=parse_graph("data/reach.csv")
+
+#for s in reach:
+   # print(f"depuis {s} → {reachables(reach, s)}")
+
+# pareil mais orienté test et pas debug
+# on teste le résultat sur chaque sommet
+
+#for vertex, expected_reachables in reach.items():
+    #print(f"en partant de {vertex} → {expected_reachables == reachables(reach, vertex)}")
+
+# pareil sur le graphe témoin du départ
+# on énumère à la main les sommets à tester 
+# et les résultats attendus
+
+#G_expected_reachables = [
+    #('a', {'a', 'b', 'c', 'd', 'e', 'f'}),
+    #('b', {'b', 'd', 'e', 'f'}),
+    #('c', {'c', 'd', 'e', 'f'}),
+    #('d', {'d', 'e', 'f'}),
+    #('e', {'e', 'f'}),
+    #('f', {'f'}),
+#]
+
+# on vérifie pour chacun qu'on
+# obtient bien le résultat attendu
+#for (vertex, expected_reachables) in G_expected_reachables:
+    #computed = reachables(G, vertex)
+    #if computed != expected_reachables:
+       # print(f"ERROR since {vertex}: found {computed} != {expected_reachables}")
+   # else:
+       # print(f"OK since {vertex} → {computed}")
