@@ -139,6 +139,7 @@ def shortest_distance(graph,v1,v2):
     visited=set()
     distance={}
     distance[v1]=0
+    edges={}
     while True:
         shortest_length=math.inf
         shortest_vertex=None
@@ -147,24 +148,41 @@ def shortest_distance(graph,v1,v2):
                 shortest_length=dist_s
                 shortest_vertex=s
         if shortest_vertex==None:
-            return None
+            return None, []
         if shortest_vertex==v2:
+            path=[v2]
+            while path[-1]!=v1:
+                path.append(edges[path[-1]])
+            path.reverse()
+            return shortest_length, path
+
             return shortest_length
         visited.add(shortest_vertex)
         for v,w in graph.get(shortest_vertex,{}).items():
             new_dist=shortest_length+w
             if new_dist<distance.get(v,math.inf):
                 distance[v]=new_dist
+                edges[v]=shortest_vertex
     return shortest_length
 
 #print(shortest_distance(G, 'a', 'f') == 23)
 #print(shortest_distance(G, 'a', 'e') == 20)
 #print(shortest_distance(G, 'c', 'b') is None)
-#G2 = parse_graph('data/graph-2.csv')
+G2 = parse_graph('data/graph-2.csv')
 #print(shortest_distance(G2, 'v1', 'v6'))
-#GD2 = parse_graph("data/dense-2.csv")
+GD2 = parse_graph("data/dense-2.csv")
 #assert shortest_distance(GD2, "1x1", "2x2") == 4
-#GD3 = parse_graph("data/dense-3.csv")
+GD3 = parse_graph("data/dense-3.csv")
 #assert shortest_distance(GD3, "1x1", "3x3") == 6
-#GD4 = parse_graph("data/dense-4.csv")
+GD4 = parse_graph("data/dense-4.csv")
 #assert shortest_distance(GD4, "1x1", "4x4") == 8
+
+#TEST EXO 5
+#print(shortest_distance(G, 'a', 'f'))
+#print(shortest_distance(G, 'a', 'e'))
+#print(shortest_distance(G2, 'v1', 'v6'))
+#print(shortest_distance(GD2, '1x1', '2x2'))
+#print(shortest_distance(GD3, '1x1', '3x3'))
+#print(shortest_distance(GD4, '1x1', '4x4'))
+
+
