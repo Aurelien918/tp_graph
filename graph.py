@@ -28,16 +28,19 @@ my_graph={'a':{'a':0, 'b':7, 'c':14, 'd':9, 'e':0, 'f': 0}, 'b':{'d':10, 'e':15}
 import csv 
 import graphviz
 import json
+from collections import defaultdict
 
 def parse_graph(fichier):
+    G = defaultdict(dict)
     with open(fichier, 'r') as f:
-        G={}
-        for line in f.readlines():
-            line=line.split(',')
-            if line[0] not in G and line[1] not in G:
-                G[line[0]]={}
-                G[line[1]]={}
-            G[line[0]][line[1]]=int(line[2])
+        for ligne in f:
+            ligne = ligne.strip()
+            if not ligne:                 
+                continue
+            a, b, w = ligne.split(',')
+            w = int(w)
+            G[a.strip()][b.strip()] = w
+            G[b.strip()][a.strip()] = w   
     return G
 
 G=parse_graph("data/graph.csv")
@@ -133,25 +136,35 @@ reach=parse_graph("data/reach.csv")
 import math
 
 def shortest_distance(graph,v1,v2):
-    edges=set()
-    visited=[]
+    visited=set()
     distance={}
-    d[v1]=0
-    v=v1
+    distance[v1]=0
     while True:
-        edges=set()
-        for s, adj in graph.items():
-            for d,w in adj.items():
-                if d not in edges:
-                    edges.add(d)
-        if not edges:
-            return
         shortest_length=math.inf
-        shortest_vertex= None
-        for edge in edges:
-            if distance[edge]<shortest_length:
-                shortest_length=distance[edge]
-                shortest_vertex=edge
+        shortest_vertex=None
+        for s, dist_s in distance.items():
+            if s not in visited and dist_s<shortest_length:
+                shortest_length=dist_s
+                shortest_vertex=s
+        if shortest_vertex==None:
+            return None
+        if shortest_vertex==v2:
+            return shortest_length
+        visited.add(shortest_vertex)
+        for v,w in graph.get(shortest_vertex,{}).items():
+            new_dist=shortest_length+w
+            if new_dist<distance.get(v,math.inf):
+                distance[v]=new_dist
+    return shortest_length
 
-
-
+#print(shortest_distance(G, 'a', 'f') == 23)
+#print(shortest_distance(G, 'a', 'e') == 20)
+#print(shortest_distance(G, 'c', 'b') is None)
+#G2 = parse_graph('data/graph-2.csv')
+#print(shortest_distance(G2, 'v1', 'v6'))
+#GD2 = parse_graph("data/dense-2.csv")
+#assert shortest_distance(GD2, "1x1", "2x2") == 4
+#GD3 = parse_graph("data/dense-3.csv")
+#assert shortest_distance(GD3, "1x1", "3x3") == 6
+#GD4 = parse_graph("data/dense-4.csv")
+#assert shortest_distance(GD4, "1x1", "4x4") == 8
